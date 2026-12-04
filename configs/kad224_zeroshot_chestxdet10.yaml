@@ -1,0 +1,32 @@
+# KAD-224 zero-shot sanity check on the ChestX-Det10 test set (Task 5).
+# Paths are ${key} references to configs/paths.yaml. Nothing here points into external/ or into the repository.
+# This is a pipeline sanity check, NOT a metric reported in the KAD paper.
+
+model:
+  img_res: 224
+  checkpoint: ${kad_224}/best_valid.pt
+  bert_model_dir: ${med_kebert}               # tokenizer + BERT config only (local files)
+  max_length: 256
+
+data:
+  name: chestx-det10-test
+  test_json: ${chestx_det10_test_json}
+  image_dir: ${chestx_det10_images}
+  log_dir: ${chestx_det10_logs}                # per-file failure log (outside the repository)
+  classes: [Atelectasis, Calcification, Consolidation, Effusion, Emphysema, Fibrosis, Fracture, Mass, Nodule, Pneumothorax]
+
+# Query texts, one per class (same order as data.classes).
+prompt_sets:
+  # the authors' ChestX-Det10 query list (external/KAD/A3_CLIP/plot_visualize_512.py:78)
+  authors_chestxdet10: [Atelectasis, Calcification, Consolidation, Effusion, Emphysema, Fibrosis, Fracture, Mass, Nodule, Pneumothorax]
+  # wording of the authors' ChestX-ray14 test list (test_chestxray14.py:105) where the classes overlap
+  chestxray14_wording: [atelectasis, calcification, consolidation, pleural effusion, emphysema, fibrosis, fracture, lung mass, lung nodule, pneumothorax]
+primary_prompt_set: authors_chestxdet10
+
+eval:
+  batch_size: 64
+  num_workers: 4
+  amp: true
+
+output:
+  runs_root: ${kad_runs}

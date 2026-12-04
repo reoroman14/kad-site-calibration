@@ -1,0 +1,31 @@
+# KAD-224 zero-shot evaluation on the official NIH ChestX-ray14 test split (Task 7).
+# Paths are ${key} references to configs/paths.yaml (absolute after expansion); nothing points into external/ or into the repository.
+# Follows KAD's zero-shot TEST script (test_chestxray14.py + dataset/test_dataset.py), not the
+# training-time validation loader (dataset/dataset.py:137, Resize(512)).
+
+model:
+  img_res: 224
+  checkpoint: ${kad_224}/best_valid.pt
+  bert_model_dir: ${med_kebert}               # tokenizer + BERT config only (local files)
+  max_length: 256                                 # test_chestxray14.py:359
+
+data:
+  name: nih-chestxray14-official-test
+  csv: ${nih_derived}/kad_test_official_v2.csv   # built by scripts/build_nih_kad_csv.py (Task 13: <PROJECT_ROOT> paths)
+  label_start: 3                                  # test_dataset.py:32 (iloc[:,3:])
+  log_dir: ${nih_logs}                          # per-file failure log (outside the repository)
+
+# KAD's 14 ChestX-ray14 query texts, in label order (test_chestxray14.py:105)
+queries: [atelectasis, cardiomegaly, pleural effusion, infiltration, lung mass, lung nodule, pneumonia,
+          pneumothorax, consolidation, edema, emphysema, fibrosis, pleural thicken, hernia]
+
+eval:
+  batch_size: 64
+  num_workers: 12
+  amp: true
+  bootstrap: 1000
+  seed: 42
+
+output:
+  runs_root: ${kad_runs}
+  run_subdir: task7                               # predictions + results go to <kad_runs>/task7/ (--run-subdir overrides)

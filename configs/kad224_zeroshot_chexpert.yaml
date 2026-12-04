@@ -1,0 +1,34 @@
+# KAD-224 zero-shot evaluation on CheXpert (Task 9). Paths are ${key} references to configs/paths.yaml.
+# Follows KAD's CheXpert test code: test_chexpert.py (queries, metrics) + the CheXpert dataset class
+# (dataset/test_dataset.py:56-81 = dataset/dataset.py:155-179): labels from columns [13,7,11,10,15] of the
+# official valid.csv layout, square Resize([224,224]) bicubic, ImageNet mean/std, per image, frontal+lateral.
+
+model:
+  img_res: 224
+  checkpoint: ${kad_224}/best_valid.pt
+  bert_model_dir: ${med_kebert}
+  max_length: 256                                 # test_chexpert.py:341
+
+# test_chexpert.py:104 (same list in engine/train_fg.py:225)
+queries: [atelectasis, cardiomegaly, consolidation, edema, pleural effusion]
+label_cols: [13, 7, 11, 10, 15]                   # test_dataset.py:60, dataset.py:159
+
+splits:
+  test:
+    csv: ${chexpert_derived}/kad_test_chexpert_v2.csv     # scripts/build_chexpert_kad_csv.py (Task 13: <PROJECT_ROOT> paths)
+  val:
+    csv: ${chexpert_derived}/kad_val_chexpert_v2.csv
+
+data:
+  log_dir: ${chexpert_logs}
+
+eval:
+  batch_size: 64
+  num_workers: 8
+  amp: true
+  bootstrap: 1000
+  seed: 42
+
+output:
+  runs_root: ${kad_runs}
+  run_subdir: task9

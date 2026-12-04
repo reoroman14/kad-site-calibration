@@ -1,0 +1,55 @@
+# Code only. Never commit data, weights, predictions, logs or anything derived from a dataset.
+
+# local paths file (copy of configs/paths.example.yaml)
+configs/paths.yaml
+
+# environments and caches
+.venv*/
+__pycache__/
+*.pyc
+
+# data, models, run outputs, logs, private folders
+data/
+models/
+runs/
+logs/
+_private/
+prompts/
+*.log
+
+# third-party clones (fetched by the user)
+external/
+external_code/
+
+# checkpoints and weights
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+
+# predictions and caches
+*.npz
+*.npy
+*.pkl
+*.pickle
+*.h5
+*.parquet
+
+# tables and JSON with rows (per-image or per-patient); the repository ships none
+*.csv
+*.tsv
+*.json
+*.jsonl
+
+# scispaCy / UMLS knowledge base and linker files
+*umls*.jsonl
+*tfidf*
+*nmslib*
+scispacy*/
+
+# images
+*.png
+*.jpg
+*.jpeg
+*.dcm

@@ -1,0 +1,89 @@
+# KAD-224 training config: FINE-TUNE from the released KAD_224 checkpoint (Task 14 smoke run A).
+# Used by scripts/train_kad.py. Paths are ${key} references to configs/paths.yaml.
+# Smoke A purpose: check that our labels, texts and loader are compatible with KAD. CheXpert val at step 0 must equal
+# the zero-shot reference 0.8715 (Task 9/13) and must not collapse.
+# NOTE: data.file_b is the INTERIM captions-only file B (not the real UMLS file B).
+
+run_name: smokeA_finetune_released_interimB
+seed: 42
+deterministic: false              # true: cudnn.deterministic, benchmark off (slower)
+
+model:
+  img_res: 224
+  bert_model_dir: ${med_kebert}   # tokenizer + BERT config (local files only)
+  max_length: 256                 # main.py:272
+
+init:
+  mode: released                  # released | imagenet
+  kad_checkpoint: ${kad_224}/best_valid.pt
+  # used only with mode: imagenet
+  imagenet_resnet50: ${resnet50_imagenet_v1}
+  text_init: knowledge_encoder    # knowledge_encoder (Med-KEBERT BERT + trained mlp_embed) | med_kebert_hf
+  knowledge_encoder: ${knowledge_encoder}/epoch_latest.pt
+
+text_encoder:
+  trainable: false                # the released run trained it, but that does not fit 8 GB (Task 5)
+  mode: train                     # KAD calls text_encoder.train() (dropout on) even when frozen
+
+data:
+  cache: ${kad_cache_v2_captions_only}
+  # inputs the cache was built from (size + mtime are checked against the cache manifest)
+  file_a: ${kad_build_v2}/fg_radgraph_metric.csv
+  file_b: ${kad_build_captions_only}/radgraph_umls.json
+  file_c: ${kad_build_v2}/radgraph_entity_graphs.json
+  num_workers: 6                  # Windows: each spawned worker commits ~2-2.6 GB (torch DLLs); 4 already give ~430 img/s
+  prefetch_factor: 2
+  persistent_workers: false       # training workers are shut down during validation (commit limit)
+  per_sample_seed: true           # augmentation seeded per (seed, epoch, row): reproducible and resumable
+  log_dir: ${physionet_logs}
+
+train:
+  batch_size: 64
+  grad_accum: 1
+  amp: true
+  use_entity_features: true       # README command
+  ignore_index: false             # -1 (uncertain) -> 0, as KAD's default
+  loss_ratio: 1
+  epochs: null                    # null: the run length is max_steps
+  max_steps: 300
+  log_every: 25
+
+optimizer:
+  opt: adamW
+  weight_decay: 0.02
+
+schedule:
+  name: constant                  # constant | cosine | linear | kad_code
+  lr: 1.0e-5
+  warmup_steps: 0
+  warmup_lr: 1.0e-5
+  min_lr: 1.0e-6
+
+validation:
+  at_start: true
+  every_steps: 150
+  batch_size: 64
+  amp: true
+  select_best_by: chexpert_val
+  sets:
+    chexpert_val:                 # CheXlocalize val = CheXpert valid (234 images), KAD's 5 queries
+      csv: ${chexpert_derived}/kad_val_chexpert_v2.csv
+      label_cols: [13, 7, 11, 10, 15]
+      queries: [atelectasis, cardiomegaly, consolidation, edema, pleural effusion]
+      transform: square           # Resize([224, 224]) bicubic (dataset.py:163)
+      log_dir: ${chexpert_logs}
+      num_workers: 4
+    nih_val5000:                  # fixed patient-wise 5,000-image subset of the NIH train_val list
+      csv: ${nih_val5000}
+      label_start: 3
+      queries: [atelectasis, cardiomegaly, pleural effusion, infiltration, lung mass, lung nodule, pneumonia,
+                pneumothorax, consolidation, edema, emphysema, fibrosis, pleural thicken, hernia]
+      transform: shorter_side     # KAD's ChestX-ray14 test transform Resize(224) (test_dataset.py:34-39)
+      log_dir: ${nih_logs}
+      num_workers: 4
+
+gpu:
+  cap_to_free_memory: true
+
+output:
+  runs_root: ${kad_runs}

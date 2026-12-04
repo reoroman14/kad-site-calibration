@@ -1,0 +1,88 @@
+# EXAMPLE paths file. Copy it to configs/paths.yaml (git-ignored) and replace every <...> placeholder
+# with a folder on your machine. Every other key is derived from these with ${key}.
+#
+# ONE file with every root of the KAD project (Task 13, 29 Nov 2026). Loader: kadwrap/paths.py.
+#
+# Scripts, kadwrap and configs take their default paths from here, so a future move edits only this file
+# (normally only the line "project:"). Values may use ${key} for a key defined ABOVE them.
+# Format: flat "key: value" lines, "#" starts a comment; no nesting, no lists (parsed without PyYAML,
+# so the NLP venv can read it too). Config YAMLs in configs/ refer to these keys as ${key}.
+# Another file can be used for tests with the environment variable KAD_PATHS_FILE.
+#
+# Never put data here: these are folder and file LOCATIONS only (all outside the repository except "code").
+
+# ---------------------------------------------------------------- project
+project: <PROJECT_ROOT>
+code: <CODE_ROOT>
+data: <DATA_ROOT>
+
+# ---------------------------------------------------------------- PhysioNet (credentialed, DUA 1.5.0)
+physionet: ${data}\physionet
+physionet_logs: ${physionet}\_logs
+mimic_cxr_jpg: ${physionet}\mimic-cxr-jpg\2.1.0
+mimic_cxr: ${physionet}\mimic-cxr\2.1.0
+mimic_cxr_reports_zip: ${mimic_cxr}\mimic-cxr-reports.zip
+radgraph: ${physionet}\radgraph\1.0.0
+radgraph_zip: ${radgraph}\radgraph-extracting-clinical-entities-and-relations-from-radiology-reports-1.0.0.zip
+radgraph_unzipped: ${radgraph}\unzipped
+radgraph_graphs_json: ${radgraph_unzipped}\MIMIC-CXR_graphs.json
+derived: ${physionet}\derived
+mimic_cxr_jpg_512: ${derived}\mimic-cxr-jpg-512
+derived_manifests: ${derived}\_manifests
+derived_ref: ${derived}\_ref
+upstream_section_parser: ${derived_ref}\section_parser.py
+kad_build: ${derived}\kad
+kad_build_v1: ${kad_build}\v1
+kad_build_v2: ${kad_build}\v2
+kad_build_current: ${kad_build_v2}
+kad_build_umls: ${kad_build}\v2_umls
+# Task 14: INTERIM file B (captions only, entities = []); engineering checks only, NEVER the real file B
+kad_build_captions_only: ${kad_build}\v2_captions_only
+# Task 14: compact per-row training cache (files A + B + C) read by kadwrap/mimic_cache.py
+kad_cache_v2: ${kad_build}\v2_cache
+kad_cache_v2_captions_only: ${kad_cache_v2}\captions_only_interim
+# Task 24/25: file B rebuilt with the TF-IDF IDF fix (the first build kad_build_umls is kept only as a record)
+kad_build_umls_idf: ${kad_build}\v2_umls_idf
+kad_cache_v2_umls_idf: ${kad_cache_v2}\umls_idf
+
+# ---------------------------------------------------------------- non-PhysioNet datasets
+external: ${data}\external
+nih_chestxray14: ${external}\nih-chestxray14
+nih_images: ${nih_chestxray14}\images
+nih_metadata: ${nih_chestxray14}\metadata
+nih_derived: ${nih_chestxray14}\derived
+nih_logs: ${nih_chestxray14}\_logs
+nih_val5000: ${nih_derived}\nih_val5000_patientwise.csv
+chexpert: ${external}\chexpert
+chexlocalize_chexpert: ${chexpert}\chexlocalize\CheXpert
+chexpert_test_labels_repo: ${chexpert}\labels\cheXpert-test-set-labels
+chexpert_derived: ${chexpert}\derived
+chexpert_logs: ${chexpert}\_logs
+chestx_det10: ${external}\chestx-det10
+chestx_det10_test_json: ${chestx_det10}\test.json
+chestx_det10_images: ${chestx_det10}\test_data
+chestx_det10_logs: ${chestx_det10}\_logs
+padchest: ${external}\padchest
+padchest_metadata: ${padchest}\metadata
+padchest_manifests: ${padchest}\_manifests
+padchest_subset_plan: ${padchest_manifests}\kad_subset_plan_v2.tsv
+padchest_central_dirs: ${padchest_manifests}\central_dirs
+padchest_images_subset: ${padchest}\images_kad_subset
+padchest_logs: ${padchest}\_logs
+padchest_private_link_file: <PADCHEST_PRIVATE_LINK_FILE>
+openi: ${external}\openi
+
+# ---------------------------------------------------------------- model weights
+models: <MODELS_ROOT>
+kad_models: ${models}\kad
+kad_224: ${kad_models}\KAD_224
+knowledge_encoder: ${kad_models}\Knowledge_Encoder
+med_kebert: ${kad_models}\Med-KEBERT
+scispacy_umls_kb: ${models}\scispacy_umls_2022AB
+# Task 14: torchvision ImageNet ResNet-50 IMAGENET1K_V1 (= old pretrained=True, which KAD used)
+torchvision_weights: ${models}\torchvision
+resnet50_imagenet_v1: ${torchvision_weights}\resnet50-0676ba61.pth
+
+# ---------------------------------------------------------------- run outputs
+runs: <RUNS_ROOT>
+kad_runs: ${runs}\kad

@@ -1,0 +1,160 @@
+# Keyword table and labelling rule for KAD's 41 query entities (file A, fg_radgraph_metric.csv).
+# Used by scripts/build_kad_mimic_files.py through scripts/mimic_common.py (QueryLabeler).
+#
+# SOURCES
+# - Query list and order: external/KAD/A3_CLIP/engine/train_fg.py:97-99 (41 entries, see docs/KAD_requirements.md 2.2).
+# - KAD paper, Nature Communications 14:4542 (2023), Methods "Entity extraction" (read 2026-11-27):
+#     * RadGraph categories: ANAT, OBS-DP (definitely present), OBS-U (uncertain), OBS-DA (definitely absent);
+#     * "For entities that are not mentioned in the report, we set their label as 'definitely absent' by default."
+#       -> labels.not_mentioned: 0
+#     * (UMLS heuristic variant) "If all entities are absent, we set the label of 'normal' to present."
+#       -> labels.normal_rule: paper (applied to the RadGraph variant by analogy)
+#     * The paper does NOT say how RadGraph entities are matched to the query entities, how several mentions in
+#       one report are combined, or how 'uncertain' is encoded.
+# - Rules for what the paper leaves open (documented choice of this project, from the Task 10 brief):
+#     * an OBS-* entity matches a query when one of the query's terms occurs in the entity's tokens (lower-cased,
+#       simple lemmatisation: plural endings removed); multi-word queries additionally need their modifier
+#       ('require') in the observation tokens or in an ANAT-DP entity linked to it by a RadGraph relation
+#       (located_at, plus one hop of anatomy 'modify'); 'exclude' terms veto a match;
+#     * per report and query: any OBS-DP -> 1, else any OBS-U -> -1, else any OBS-DA -> 0, else not_mentioned;
+#     * -1 is KAD's "uncertain" value: engine/train_fg.py:88-91 maps -1 to 0 unless --ignore_index is set.
+#     * Alternative (Task 10 brief fallback): labels.not_mentioned: -1 and labels.normal_rule: task_fallback
+#       ('normal' = 1 only if no other query is 1 and the report has an OBS-DA entity or a normal term).
+# - The study's row is copied to every image of the study.
+
+labels:
+  not_mentioned: 0          # paper: not mentioned = definitely absent
+  normal_rule: paper        # paper: normal = 1 iff all other 40 queries are 0 (absent / not mentioned)
+
+# only used by normal_rule: task_fallback
+normal_terms: [normal, unremarkable, clear, negative, within normal limits]
+
+queries:
+  - query: normal
+    rules: []                                  # special rule, see labels.normal_rule
+  - query: pleural effusion
+    rules:
+      - terms: [effusion]
+        exclude: [pericardial, pericardium, joint]
+  - query: opacity
+    rules:
+      - terms: [opacity, opacities, opacification, opacified, opacify]
+  - query: pneumothorax
+    rules:
+      - terms: [pneumothorax, pneumothoraces, hydropneumothorax]
+  - query: edema
+    rules:
+      - terms: [edema, oedema, edematous]
+  - query: atelectasis
+    rules:
+      - terms: [atelectasis, atelectases, atelectatic]
+  - query: tube
+    rules:
+      - terms: [tube, ett, endotracheal, nasogastric, orogastric, enteric, dobhoff, tracheostomy]
+  - query: consolidation
+    rules:
+      - terms: [consolidation, consolidations, consolidative, consolidated]
+  - query: enlarged cardiomediastinum
+    rules:
+      - terms: [enlarged, enlargement, widened, widening, prominent, prominence]
+        require: [cardiomediastinal, cardiomediastinum, mediastinal, mediastinum]
+  - query: tip
+    rules:
+      - terms: [tip, tips]
+  - query: pneumonia
+    rules:
+      - terms: [pneumonia, pneumonias, bronchopneumonia]
+  - query: line
+    rules:
+      - terms: [line, lines, picc, catheter, catheters]
+        exclude: [septal, kerley, pleural, fissure, mid, midline, skin]
+  - query: cardiomegaly
+    rules:
+      - terms: [cardiomegaly]
+      - terms: [enlarged, enlargement]
+        require: [heart, cardiac]
+  - query: fracture
+    rules:
+      - terms: [fracture, fractures, fractured]
+  - query: calcification
+    rules:
+      - terms: [calcification, calcifications, calcified, calcific]
+  - query: device
+    rules:
+      - terms: [device, devices, icd, defibrillator, recorder]
+  - query: engorgement
+    rules:
+      - terms: [engorgement, engorged]
+  - query: nodule
+    rules:
+      - terms: [nodule, nodules, nodular, nodularity]
+  - query: wire
+    rules:
+      - terms: [wire, wires]
+  - query: pacemaker
+    rules:
+      - terms: [pacemaker, pacer]
+  - query: pleural thicken
+    rules:
+      - terms: [thickening, thickened, thicken]
+        require: [pleural, pleura, apical]
+  - query: marking
+    rules:
+      - terms: [marking, markings]
+  - query: scar
+    rules:
+      - terms: [scar, scars, scarring]
+  - query: hyperinflate
+    rules:
+      - terms: [hyperinflation, hyperinflated, hyperexpanded, hyperexpansion, overinflation, overinflated]
+  - query: blunt
+    rules:
+      - terms: [blunting, blunted, blunt]
+  - query: collapse
+    rules:
+      - terms: [collapse, collapsed]
+  - query: emphysema
+    rules:
+      - terms: [emphysema, emphysematous]
+  - query: aerate
+    rules:
+      - terms: [aeration, aerated, aerate]
+  - query: mass
+    rules:
+      - terms: [mass, masses]
+  - query: infiltration
+    rules:
+      - terms: [infiltrate, infiltrates, infiltration, infiltrative]
+  - query: obscure
+    rules:
+      - terms: [obscured, obscures, obscuring, obscuration, obscure]
+  - query: deformity
+    rules:
+      - terms: [deformity, deformities, deformed]
+  - query: hernia
+    rules:
+      - terms: [hernia, hernias, herniation]
+  - query: drainage
+    rules:
+      - terms: [drain, drains, drainage]
+  - query: distention
+    rules:
+      - terms: [distention, distension, distended]
+  - query: shift
+    rules:
+      - terms: [shift, shifted]
+  - query: stent
+    rules:
+      - terms: [stent, stents]
+  - query: lesion
+    rules:
+      - terms: [lesion, lesions]
+  - query: hardware
+    rules:
+      - terms: [hardware]
+  - query: dilation
+    rules:
+      - terms: [dilation, dilatation, dilated]
+  - query: aspiration
+    rules:
+      - terms: [aspiration, aspirated]
